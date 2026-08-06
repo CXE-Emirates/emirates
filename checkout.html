@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — CXE Emirates</title>
+  <meta name="description" content="Secure checkout for CXE Emirates skincare products." />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Checkout — CXE Emirates" />
+  <meta property="og:image" content="images/cxe_face_cream.jpg" />
+  <meta name="robots" content="noindex" />
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .checkout-layout { display: grid; grid-template-columns: 1fr 420px; gap: 40px; align-items: start; padding: 48px 0 80px; }
+    .checkout-form-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius-xl); padding: 36px; }
+    .checkout-section-title { font-family: var(--font-main); font-size: 1.1rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .checkout-section-title .step-chip { width: 28px; height: 28px; border-radius: 50%; background: var(--pink); color: var(--white); font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-label { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.38); }
+    .form-input { padding: 13px 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-md); color: var(--white); font-size: .9rem; outline: none; transition: var(--transition-fast); }
+    .form-input:focus { border-color: var(--pink); background: rgba(232,48,106,.05); }
+    .form-input::placeholder { color: rgba(255,255,255,.25); }
+    .form-select { padding: 13px 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-md); color: var(--white); font-size: .9rem; outline: none; cursor: pointer; appearance: none; }
+    .form-select option { background: var(--navy-2); }
+    .form-select:focus { border-color: var(--pink); }
+    .payment-methods { display: flex; flex-direction: column; gap: 10px; }
+    .payment-option { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition-fast); }
+    .payment-option:hover, .payment-option.active { border-color: var(--pink); background: rgba(232,48,106,.06); }
+    .payment-option input[type="radio"] { accent-color: var(--pink); width: 16px; height: 16px; flex-shrink: 0; }
+    .payment-option-icon { font-size: 1.2rem; flex-shrink: 0; }
+    .payment-option-label { font-size: .9rem; font-weight: 600; }
+    .payment-option-sub { font-size: .75rem; color: rgba(255,255,255,.38); }
+    .payment-extra { display: none; padding: 16px 0 4px; }
+    .payment-extra.show { display: block; }
+    .order-summary-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius-xl); padding: 28px; position: sticky; top: calc(var(--announcement-height) + var(--nav-height) + 20px); }
+    .order-summary-title { font-family: var(--font-main); font-size: 1.05rem; font-weight: 800; margin-bottom: 20px; }
+    .order-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .order-item:last-of-type { border-bottom: none; }
+    .order-item-img { width: 60px; height: 60px; background: rgba(255,255,255,.05); border-radius: var(--radius-md); object-fit: contain; flex-shrink: 0; padding: 4px; }
+    .order-item-name { font-size: .88rem; font-weight: 600; margin-bottom: 3px; line-height: 1.3; }
+    .order-item-size { font-size: .72rem; color: rgba(255,255,255,.35); margin-bottom: 4px; }
+    .order-item-qty-price { display: flex; justify-content: space-between; align-items: center; }
+    .order-item-qty { font-size: .75rem; color: rgba(255,255,255,.38); }
+    .order-item-price { font-size: .9rem; font-weight: 700; color: var(--pink); }
+    .coupon-row { display: flex; gap: 10px; margin: 16px 0; }
+    .coupon-input { flex: 1; padding: 11px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-md); color: var(--white); font-size: .88rem; outline: none; }
+    .coupon-input:focus { border-color: var(--pink); }
+    .coupon-input::placeholder { color: rgba(255,255,255,.25); }
+    .coupon-btn { padding: 11px 20px; background: var(--pink); color: var(--white); border-radius: var(--radius-md); font-weight: 700; font-size: .85rem; cursor: pointer; transition: var(--transition-fast); flex-shrink: 0; }
+    .coupon-btn:hover { background: var(--pink-dark); }
+    .order-line { display: flex; justify-content: space-between; font-size: .88rem; color: rgba(255,255,255,.5); margin-bottom: 8px; }
+    .order-line.total { font-family: var(--font-main); font-size: 1.1rem; font-weight: 800; color: var(--white); margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+    .order-line.discount { color: #4ADE80; }
+    .place-order-btn { width: 100%; padding: 16px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--pink) 0%, var(--pink-dark) 100%); color: var(--white); font-family: var(--font-main); font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--shadow-pink); transition: var(--transition-fast); cursor: pointer; margin-top: 20px; border: none; }
+    .place-order-btn:hover { box-shadow: 0 12px 40px rgba(232,48,106,.6); transform: translateY(-1px); }
+    .secure-note { text-align: center; font-size: .75rem; color: rgba(255,255,255,.3); margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .success-screen { display: none; position: fixed; inset: 0; background: var(--navy); z-index: 600; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+    .success-screen.show { display: flex; }
+    .success-icon { font-size: 5rem; margin-bottom: 24px; animation: bounceIn .6s cubic-bezier(.4,0,.2,1); }
+    @keyframes bounceIn { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.2)} 100%{transform:scale(1);opacity:1} }
+    @media(max-width:900px){ .checkout-layout{grid-template-columns:1fr;} .order-summary-card{position:static;} }
+    @media(max-width:600px){ .form-row{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+
+<!-- Announcement Bar -->
+<div id="announcement-bar">
+  <div class="announcement-ticker">
+    <span>🔒 Secure Checkout — Your data is encrypted <span class="marquee-dot"></span></span>
+    <span>🚚 Free Delivery on Orders Above ₹499 <span class="marquee-dot"></span></span>
+    <span>🎁 Code CXE10 for 10% OFF your order <span class="marquee-dot"></span></span>
+    <span>🔒 Secure Checkout — Your data is encrypted <span class="marquee-dot"></span></span>
+    <span>🚚 Free Delivery on Orders Above ₹499 <span class="marquee-dot"></span></span>
+    <span>🎁 Code CXE10 for 10% OFF your order <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- Minimal Navbar -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="logo-cxe">cxe</span>
+      <span style="color:var(--white)">emirates</span>
+      <span class="logo-tag">secure checkout</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:12px;font-size:.85rem;color:rgba(255,255,255,.45)">
+      <i class="fa-solid fa-lock" style="color:#4ADE80"></i> SSL Secured
+      <span style="color:rgba(255,255,255,.15)">|</span>
+      <a href="index.html" style="color:rgba(255,255,255,.45);font-size:.85rem">← Back to Store</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <div class="checkout-layout">
+
+      <!-- Left: Form -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- Contact Info -->
+        <div class="checkout-form-card">
+          <div class="checkout-section-title">
+            <span class="step-chip">1</span> Contact Information
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name *</label>
+              <input type="text" class="form-input" placeholder="Rahul" id="firstName" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name *</label>
+              <input type="text" class="form-input" placeholder="Sharma" id="lastName" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" class="form-input" placeholder="rahul@example.com" id="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number *</label>
+            <input type="tel" class="form-input" placeholder="+91 98765 43210" id="phone" required maxlength="13" />
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="checkout-form-card">
+          <div class="checkout-section-title">
+            <span class="step-chip">2</span> Shipping Address
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address Line 1 *</label>
+            <input type="text" class="form-input" placeholder="Flat / House No., Street Name" id="address1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address Line 2 (Optional)</label>
+            <input type="text" class="form-input" placeholder="Area, Landmark" id="address2" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input type="text" class="form-input" placeholder="Mumbai" id="city" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              <select class="form-select form-input" id="state" required>
+                <option value="">Select State</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+                <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+                <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+                <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+                <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+                <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+                <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+                <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+                <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+                <option>West Bengal</option><option>Delhi</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">PIN Code *</label>
+              <input type="text" class="form-input" placeholder="400001" id="pincode" required maxlength="6" pattern="[0-9]{6}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <input type="text" class="form-input" value="India" readonly style="opacity:.5;cursor:not-allowed" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="checkout-form-card">
+          <div class="checkout-section-title">
+            <span class="step-chip">3</span> Payment Method
+          </div>
+          <div class="payment-methods">
+
+            <label class="payment-option active" id="pm-upi" onclick="selectPayment('upi')">
+              <input type="radio" name="payment" value="upi" checked />
+              <span class="payment-option-icon">📱</span>
+              <div>
+                <div class="payment-option-label">UPI / QR Code</div>
+                <div class="payment-option-sub">GPay, PhonePe, Paytm, BHIM UPI</div>
+              </div>
+            </label>
+            <div class="payment-extra show" id="extra-upi">
+              <input type="text" class="form-input" placeholder="Enter UPI ID (e.g. name@upi)" id="upiId" style="max-width:320px" />
+            </div>
+
+            <label class="payment-option" id="pm-card" onclick="selectPayment('card')">
+              <input type="radio" name="payment" value="card" />
+              <span class="payment-option-icon">💳</span>
+              <div>
+                <div class="payment-option-label">Credit / Debit Card</div>
+                <div class="payment-option-sub">Visa, Mastercard, RuPay, Amex</div>
+              </div>
+            </label>
+            <div class="payment-extra" id="extra-card">
+              <div class="form-group">
+                <label class="form-label">Card Number</label>
+                <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumber" oninput="formatCard(this)" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Expiry (MM/YY)</label>
+                  <input type="text" class="form-input" placeholder="08/27" maxlength="5" id="cardExpiry" oninput="formatExpiry(this)" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">CVV</label>
+                  <input type="password" class="form-input" placeholder="•••" maxlength="4" id="cardCVV" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Name on Card</label>
+                <input type="text" class="form-input" placeholder="RAHUL SHARMA" id="cardName" style="text-transform:uppercase" />
+              </div>
+            </div>
+
+            <label class="payment-option" id="pm-netbanking" onclick="selectPayment('netbanking')">
+              <input type="radio" name="payment" value="netbanking" />
+              <span class="payment-option-icon">🏦</span>
+              <div>
+                <div class="payment-option-label">Net Banking</div>
+                <div class="payment-option-sub">All major Indian banks supported</div>
+              </div>
+            </label>
+            <div class="payment-extra" id="extra-netbanking">
+              <select class="form-select form-input" id="bankSelect" style="max-width:320px">
+                <option value="">Select Your Bank</option>
+                <option>State Bank of India</option><option>HDFC Bank</option>
+                <option>ICICI Bank</option><option>Axis Bank</option>
+                <option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+                <option>Bank of Baroda</option><option>Canara Bank</option>
+                <option>Union Bank</option><option>Other Bank</option>
+              </select>
+            </div>
+
+            <label class="payment-option" id="pm-cod" onclick="selectPayment('cod')">
+              <input type="radio" name="payment" value="cod" />
+              <span class="payment-option-icon">💵</span>
+              <div>
+                <div class="payment-option-label">Cash on Delivery (COD)</div>
+                <div class="payment-option-sub">Pay when your order arrives</div>
+              </div>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Place Order button (mobile) -->
+        <button class="place-order-btn" onclick="placeOrder()" id="placeOrderMobile" style="display:none">
+          <i class="fa-solid fa-lock"></i> Place Order Securely
+        </button>
+      </div>
+
+      <!-- Right: Order Summary -->
+      <div class="order-summary-card">
+        <div class="order-summary-title">Order Summary</div>
+
+        <!-- Items filled by JS -->
+        <div id="checkoutItems"></div>
+
+        <!-- Coupon -->
+        <div class="coupon-row">
+          <input type="text" class="coupon-input" placeholder="Enter coupon code" id="couponInput" />
+          <button class="coupon-btn" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="couponMsg" style="font-size:.78rem;margin-bottom:8px;min-height:16px"></div>
+
+        <!-- Totals -->
+        <div class="order-line"><span>Subtotal</span><span id="co-subtotal">₹0</span></div>
+        <div class="order-line"><span>Shipping</span><span id="co-shipping" style="color:#4ADE80">FREE</span></div>
+        <div class="order-line discount" id="co-discount-row" style="display:none"><span>Discount</span><span id="co-discount">-₹0</span></div>
+        <div class="order-line total"><span>Total</span><span id="co-total">₹0</span></div>
+
+        <button class="place-order-btn" onclick="placeOrder()">
+          <i class="fa-solid fa-lock"></i> Place Order Securely
+        </button>
+        <div class="secure-note">
+          <i class="fa-solid fa-shield-halved" style="color:#4ADE80"></i>
+          256-bit SSL encrypted. Your info is safe.
+        </div>
+
+        <!-- Accepted Payments -->
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px">
+          <span class="payment-badge">UPI</span>
+          <span class="payment-badge">Visa</span>
+          <span class="payment-badge">Mastercard</span>
+          <span class="payment-badge">RuPay</span>
+          <span class="payment-badge">COD</span>
+          <span class="payment-badge">Net Banking</span>
+          <span class="payment-badge">EMI</span>
+        </div>
+
+        <!-- Guarantees -->
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:.78rem;color:rgba(255,255,255,.38)">
+            <i class="fa-solid fa-truck" style="color:#4ADE80"></i> Free delivery on orders ₹499+
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:.78rem;color:rgba(255,255,255,.38)">
+            <i class="fa-solid fa-rotate-left" style="color:#4ADE80"></i> 7-day hassle-free returns
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:.78rem;color:rgba(255,255,255,.38)">
+            <i class="fa-solid fa-certificate" style="color:#4ADE80"></i> 100% authentic products
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer minimal -->
+  <div style="background:var(--navy-3);border-top:1px solid rgba(255,255,255,.06);padding:24px 0;text-align:center">
+    <p style="font-size:.78rem;color:rgba(255,255,255,.25)">© 2025 CXE Emirates | <a href="index.html" style="color:rgba(255,255,255,.4)">Home</a> | <a href="#" style="color:rgba(255,255,255,.4)">Privacy Policy</a> | <a href="#" style="color:rgba(255,255,255,.4)">Terms</a></p>
+  </div>
+</main>
+
+<!-- Order Success Screen -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">🎉</div>
+  <h1 style="font-family:var(--font-main);font-size:2.2rem;font-weight:900;margin-bottom:12px">Order Placed!</h1>
+  <p style="color:rgba(255,255,255,.6);font-size:1.05rem;margin-bottom:8px">Thank you for your order. You'll receive a confirmation on your email shortly.</p>
+  <p style="color:rgba(255,255,255,.4);font-size:.9rem;margin-bottom:36px">Order ID: <strong id="orderId" style="color:var(--yellow)"></strong></p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+    <a href="index.html" class="btn btn-primary btn-lg">Back to Home</a>
+    <a href="shop.html" class="btn btn-outline btn-lg">Shop More</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon success">✓</span><span id="toastMsg">Done!</span></div>
+
+<script src="script.js"></script>
+<script>
+  let couponApplied = false;
+  let couponDiscount = 0;
+  let selectedPayment = 'upi';
+
+  function renderCheckoutItems() {
+    const el = document.getElementById('checkoutItems');
+    if (!el) return;
+    if (cart.length === 0) {
+      el.innerHTML = '<p style="font-size:.85rem;color:rgba(255,255,255,.35);text-align:center;padding:20px 0">No items in cart. <a href="shop.html" style="color:var(--pink)">Shop now →</a></p>';
+      return;
+    }
+    el.innerHTML = cart.map(item => `
+      <div class="order-item">
+        <img src="${item.image}" alt="${item.name}" class="order-item-img" />
+        <div style="flex:1">
+          <div class="order-item-name">${item.name}</div>
+          ${item.variant ? `<div class="order-item-size">${item.variant}</div>` : ''}
+          <div class="order-item-qty-price">
+            <span class="order-item-qty">Qty: ${item.qty}</span>
+            <span class="order-item-price">${formatPrice(item.price * item.qty)}</span>
+          </div>
+        </div>
+      </div>`).join('');
+    updateCheckoutTotals();
+  }
+
+  function updateCheckoutTotals() {
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const shipping = subtotal >= 499 ? 0 : 60;
+    const discountAmt = couponApplied ? couponDiscount : 0;
+    const total = subtotal + shipping - discountAmt;
+
+    document.getElementById('co-subtotal').textContent = formatPrice(subtotal);
+    document.getElementById('co-shipping').textContent = shipping === 0 ? 'FREE' : formatPrice(shipping);
+    document.getElementById('co-total').textContent = formatPrice(Math.max(0, total));
+
+    const dRow = document.getElementById('co-discount-row');
+    const dVal = document.getElementById('co-discount');
+    if (couponApplied && discountAmt > 0) {
+      dRow.style.display = 'flex';
+      dVal.textContent = '-' + formatPrice(discountAmt);
+    } else {
+      dRow.style.display = 'none';
+    }
+  }
+
+  function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const msg = document.getElementById('couponMsg');
+    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    if (code === 'CXE10') {
+      couponDiscount = Math.round(subtotal * 0.10);
+      couponApplied = true;
+      msg.innerHTML = `<span style="color:#4ADE80">✓ Coupon applied! You save ${formatPrice(couponDiscount)}.</span>`;
+    } else if (code === 'FIRST20') {
+      couponDiscount = Math.round(subtotal * 0.20);
+      couponApplied = true;
+      msg.innerHTML = `<span style="color:#4ADE80">✓ Coupon applied! You save ${formatPrice(couponDiscount)}.</span>`;
+    } else {
+      couponApplied = false;
+      couponDiscount = 0;
+      msg.innerHTML = `<span style="color:#F87171">✕ Invalid coupon code.</span>`;
+    }
+    updateCheckoutTotals();
+  }
+
+  function selectPayment(type) {
+    selectedPayment = type;
+    ['upi','card','netbanking','cod'].forEach(t => {
+      const el = document.getElementById('pm-' + t);
+      const ex = document.getElementById('extra-' + t);
+      if (el) el.classList.toggle('active', t === type);
+      if (ex) ex.classList.toggle('show', t === type);
+    });
+  }
+
+  function formatCard(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,16);
+    input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+  }
+
+  function formatExpiry(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,4);
+    if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2);
+    input.value = v;
+  }
+
+  function validateForm() {
+    const required = ['firstName','lastName','email','phone','address1','city','state','pincode'];
+    for (const id of required) {
+      const el = document.getElementById(id);
+      if (!el || !el.value.trim()) {
+        el?.focus();
+        showToast('Please fill in all required fields.');
+        return false;
+      }
+    }
+    if (selectedPayment === 'upi' && !document.getElementById('upiId').value.trim()) {
+      showToast('Please enter your UPI ID.');
+      return false;
+    }
+    if (selectedPayment === 'card') {
+      if (!document.getElementById('cardNumber').value.trim() ||
+          !document.getElementById('cardExpiry').value.trim() ||
+          !document.getElementById('cardCVV').value.trim()) {
+        showToast('Please enter complete card details.');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function placeOrder() {
+    if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+    if (!validateForm()) return;
+
+    const btn = document.querySelectorAll('.place-order-btn');
+    btn.forEach(b => { b.disabled = true; b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing…'; });
+
+    setTimeout(() => {
+      // Clear cart
+      cart.length = 0;
+      saveCart();
+      // Generate order ID
+      const orderId = 'CXE-' + Date.now().toString(36).toUpperCase();
+      document.getElementById('orderId').textContent = orderId;
+      document.getElementById('successScreen').classList.add('show');
+    }, 2200);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initNavbar();
+    renderCheckoutItems();
+  });
+
+  // Show mobile place order on small screens
+  if (window.innerWidth < 900) {
+    document.getElementById('placeOrderMobile').style.display = 'flex';
+  }
+</script>
+</body>
+</html>
